@@ -229,7 +229,7 @@ Notify only, as the C# ports: nothing is downloaded. `verdite/update_check.h` ha
   so too. The interface's documents and fonts are carried in the binary (`cmake/ui_assets.cmake`),
   and RmlUi's and FreeType's licences ship with the others.
 - **Skip** stops announcing that one tag; a later one is announced.
-- **Off:** Interface > "Check for updates at launch". `KF_UPDATE_CHECK=0` turns it off for a run and
+- **Off:** Interface > "Check for updates". `KF_UPDATE_CHECK=0` turns it off for a run and
   `force` asks now, in any build. `KF_TEST_UPDATE_URL` asks another URL (a `file://` works on the
   desktop), which is how to see it without a release.
 

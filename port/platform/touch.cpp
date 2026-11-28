@@ -58,7 +58,7 @@ constexpr Action no_action = Action::count;
 
 // How far down the game's HUD reaches, as a fraction of the height: the compass,
 // the lowest of it, ends at line 50 of 240 (hud_sprites). It moves sideways with
-// the aspect and "HUD at the screen edges" but never down, so below this is clear.
+// the aspect and "HUD at edges" but never down, so below this is clear.
 constexpr float hud_bottom = 50.0f / 240;
 
 // Run and the map have no meaning in the game itself; these appear once a mod reads them.

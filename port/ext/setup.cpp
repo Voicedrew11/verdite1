@@ -83,15 +83,13 @@ std::vector<SetupPreset> presets() {
     const std::string aspect = suggested_aspect();
     const std::string wide_summary = aspect_name(aspect) + " / Native resolution / Display refresh";
     return {
-        {"original", "Original", "The game as the PlayStation ran it: its picture, and one stick that walks and turns as its D-pad did.", "original",
+        {"original", "Original", "The game as it was on the PlayStation, with the left stick working as the D-pad.", "original",
          preset_values("4:3", 1, 20), "4:3 / 320x240 / One frame per update"},
         {"balanced", "Balanced",
-         "The PlayStation's look and feel with its rendering artifacts (texture warping, vertex jitter) corrected, "
-         "and analog controls.",
+         "The PlayStation's look and feel with steady polygons and textures, and twin-stick controls.",
          "balanced", preset_values(aspect, 0, 0), wide_summary},
         {"modern", "Modern",
-         "Every enhancement the port adds: smoother motion, sharper textures, ambient occlusion, anti-aliasing and "
-         "twin-stick controls.",
+         "Every enhancement: smoother motion, sharper textures, soft shadows, smooth edges and twin-stick controls.",
          "modern", preset_values(aspect, 0, 0), wide_summary},
         {"custom", "Custom", "Start from your current settings.", "", {{"gameplay.classic_mode", false}}, ""},
     };
@@ -100,9 +98,9 @@ std::vector<SetupPreset> presets() {
 SetupPage display_page() {
     const SetupGroup window{"window", "Window", "", {
         choice("Windowed", "", {}, {{"display.fullscreen", false}}),
-        choice("Fullscreen", "Also Alt+Enter or F11.", {}, {{"display.fullscreen", true}}),
+        choice("Fullscreen", "Alt+Enter or F11 also switches it.", {}, {{"display.fullscreen", true}}),
     }};
-    std::string text = "How the picture is shown, apart from the styles that follow.";
+    std::string text = "Window, resolution and frame rate.";
     if (const std::string line = monitor_line(); !line.empty())
         text += " " + line;
     return {"display", "Display", std::move(text),
@@ -112,18 +110,18 @@ SetupPage display_page() {
 }
 
 constexpr const char *tiers_intro =
-    "Choose an option for each row, or set them all at once. Original is the game as the PlayStation ran it. Balanced "
-    "keeps that look and feel with steady polygons and smooth colour. Modern adds the port's enhancements.";
+    "Choose an option for each row, or set them all at once. Original is the PlayStation game, Balanced "
+    "keeps its look with a steadier picture, and Modern adds every enhancement.";
 
 SetupPage controls_page() {
     const SetupGroup looking{"looking", "Looking up and down", "", {
-        choice("17 degrees", "The original's limit on tilting the view.", {"original"}, {{"controls.look_limit", 17.0}}),
+        choice("17 degrees", "A small tilt, as on the PlayStation.", {"original"}, {{"controls.look_limit", 17.0}}),
         choice("Up to 70 degrees", "Look at the ceiling and at the floor at your feet.", {"balanced", "modern"},
                {{"controls.look_limit", 70.0}}),
     }};
     const SetupGroup vibration{"vibration", "Vibration", "", {
         choice("None", "On-screen buttons give no feedback.", {"original"}, {{"controls.touch_haptics", false}}),
-        choice("On button press", "A short click under your finger as an on-screen button goes down.", {"balanced", "modern"},
+        choice("On button press", "On-screen buttons give a short click when pressed.", {"balanced", "modern"},
                {{"controls.touch_haptics", true}}),
     }};
     return {"controls", "Controls", tiers_intro, {looking, vibration}, SetupPageTiers::Offered};
@@ -132,56 +130,54 @@ SetupPage controls_page() {
 SetupPage presentation_page() {
     const SetupGroup image{"image", "Image", "", {
         choice("Wobbling, warping, dithered",
-               "As the PlayStation drew it: textures warp, polygons wobble on the 320x240 grid, 15-bit colour with "
-               "dither, unfiltered textures, coarse distant walls.",
+               "As on the PlayStation: textures warp, polygons wobble and colours are dithered.",
                {"original"},
                {{"display.wiggle", true}, {"display.true_color", false}, {"display.texture_filter", 0.0},
                 {"display.aniso", 0.0}, {"display.detailed_map", false}}),
         choice("Steady, sharp pixels",
-               "Perspective-correct textures, polygons placed between pixels and full colour with no dither. The "
-               "original texels stay sharp, drawn evenly, with mipmaps and 16x anisotropic filtering.",
+               "Steady polygons and textures in full colour. Textures stay blocky and crisp, even in the distance.",
                {"balanced", "modern"},
                {{"display.wiggle", false}, {"display.true_color", true}, {"display.texture_filter", 3.0},
                 {"display.aniso", 16.0}, {"display.detailed_map", true}}),
         choice("Smooth and filtered",
-               "As steady, sharp pixels, with the texels blended into each other (bilinear) instead of kept sharp.", {},
+               "Steady polygons and full colour, with smoothed textures.", {},
                {{"display.wiggle", false}, {"display.true_color", true}, {"display.texture_filter", 1.0},
                 {"display.aniso", 16.0}, {"display.detailed_map", true}}),
     }};
     const SetupGroup lighting{"lighting", "Lighting and fog", "", {
         choice("Corner lighting",
-               "Light and fog worked out at each polygon's corners, as the console did. No ambient occlusion.",
+               "Lighting and fog as on the PlayStation.",
                {"original"},
                {{"display.pixel_lighting", false}, {"display.ao", 0.0}, {"display.fog", 0.0}}),
         choice("Smooth lighting and fog",
-               "Per-pixel lighting, and fog by distance from the eye. No ambient occlusion.",
+               "Smoother shading on models and smoother fog.",
                {"balanced"},
                {{"display.pixel_lighting", true}, {"display.ao", 0.0}, {"display.fog", 2.0}}),
         costly(choice("Smooth, with soft shadows",
-                      "Per-pixel lighting and fog, plus ambient occlusion: soft shadowing in corners, where walls meet "
-                      "floors and under ledges.",
+                      "Smooth lighting and fog, plus soft shadows in corners and under ledges.",
                       {"modern"}, {{"display.pixel_lighting", true}, {"display.ao", 2.0}, {"display.fog", 2.0}})),
     }};
     const SetupGroup edges{"edges", "Edges", "", {
-        choice("Jagged", "No anti-aliasing.", {"original", "balanced"}, {{"display.antialiasing", 0.0}}),
-        choice("Smoothed (FXAA)", "Edges softened after drawing. Nearly free, and the HUD stays sharp.", {"modern"},
+        choice("Jagged", "Edges stay jagged.", {"original", "balanced"}, {{"display.antialiasing", 0.0}}),
+        choice("Smoothed (FXAA)", "Softens jagged edges with almost no cost.", {"modern"},
                {{"display.antialiasing", 1.0}}),
-        costly(choice("Supersampled (4x)", "Four times the pixels, averaged: the cleanest edges.", {},
+        costly(choice("Supersampled (4x)", "The cleanest edges, but demanding.", {},
                       {{"display.antialiasing", 2.0}})),
     }};
     const SetupGroup view{"view", "View", "", {
-        choice("HUD in the middle", "The gauges and the compass stay in the 4:3 box in the middle of a wide picture.",
+        choice("HUD in the middle", "The gauges and compass stay near the middle of a wide picture.",
                {"original", "balanced"}, {{"display.hud_at_edges", false}}),
-        choice("HUD at the edges", "In a wide picture, the gauges move out to the left edge and the compass to the right.",
+        choice("HUD at the edges", "In a wide picture, the gauges move out to the left edge and the compass to the "
+                                   "right.",
                {"modern"}, {{"display.hud_at_edges", true}}),
     }};
     const SetupGroup enemies{"enemy_feedback", "Enemies", "", {
         choice("As the original",
-               "A struck enemy shows nothing, and a slain one vanishes once it has fallen.",
+               "Slain enemies vanish once they fall, and hits show no flash.",
                {"original", "balanced"},
                {{"gameplay.enemy_hit_flash", false}, {"gameplay.enemy_death_fade", false}}),
         choice("Hit flash and death fade",
-               "A struck enemy flushes red, and a slain one's body fades away, as in King's Field II and III.",
+               "Enemies flash red when hit, and slain ones fade away.",
                {"modern"}, {{"gameplay.enemy_hit_flash", true}, {"gameplay.enemy_death_fade", true}}),
     }};
     return {"presentation", "Presentation", tiers_intro, {image, lighting, edges, view, enemies},
@@ -190,47 +186,44 @@ SetupPage presentation_page() {
 
 SetupPage turning_page() {
     const SetupGroup sticks{"sticks", "Controls", "", {
-        choice("Tank controls (3D)", "One stick walks and turns, as the D-pad does; L1 and R1 strafe. You turn at the original rate.",
+        choice("Tank controls (3D)", "The left stick walks and turns, and L1 and R1 strafe.",
                {"original"}, {{"analog.style", 1.0}}),
         choice("Twin stick (2D)",
-               "The left stick walks and strafes, the right stick turns and looks, at the D-pad's rate. You turn at the "
-               "original rate.",
+               "The left stick walks and strafes, and the right stick turns and looks.",
                {"balanced", "modern"}, {{"analog.style", 2.0}}),
         choice("Twin stick (2D) with acceleration",
-               "As twin stick, but holding the right stick out speeds the turn up to 2.2 times.", {},
+               "Twin stick, with faster turning the longer you hold the right stick out.", {},
                {{"analog.style", 3.0}}),
     }};
     const SetupGroup enemies{"enemy_turn", "Enemy turn speed", "", {
         choice("Automatic",
-               "Enemies keep up with how fast you can turn: as the original with the D-pad, keys or a stick at its "
-               "speed, faster with acceleration, three times as fast with the mouse or a touch drag.",
+               "Enemies turn as fast as your controls let you turn.",
                {"balanced", "modern"}, {{"gameplay.enemy_turn_speed", 0.0}}),
-        choice("x1 (original)", "Enemies turn as on the PlayStation, whatever you play with.", {"original"},
+        choice("x1 (original)", "Enemies turn as on the PlayStation.", {"original"},
                {{"gameplay.enemy_turn_speed", 1.0}}),
-        choice("x1.5", "Half as fast again, whatever you play with.", {}, {{"gameplay.enemy_turn_speed", 1.5}}),
-        choice("x2", "Twice as fast, whatever you play with.", {}, {{"gameplay.enemy_turn_speed", 2.0}}),
-        choice("x3", "Three times as fast, whatever you play with.", {}, {{"gameplay.enemy_turn_speed", 3.0}}),
+        choice("x1.5", "Enemies turn one and a half times as fast.", {}, {{"gameplay.enemy_turn_speed", 1.5}}),
+        choice("x2", "Enemies turn twice as fast.", {}, {{"gameplay.enemy_turn_speed", 2.0}}),
+        choice("x3", "Enemies turn three times as fast.", {}, {{"gameplay.enemy_turn_speed", 3.0}}),
     }};
     return {"turning", "Turning and difficulty",
-            "King's Field's fights are balanced around how fast you turn. On the PlayStation you turned at one fixed "
-            "rate, and every creature was tuned to keep up with it.\n\n"
-            "The port can turn you faster: look acceleration speeds up the right stick, and the mouse or a touch drag "
-            "turns as fast as you move it. A creature at its original pace can then be circled forever without landing "
-            "a hit.\n\n"
-            "The answer is to let creatures turn faster when they turn toward you; their wandering keeps the game's pace.",
+            "King's Field's fights are balanced around how fast you turn. With a mouse, a touch drag or stick "
+            "acceleration you can turn very fast, and slow enemies can be circled forever.\n\nEnemy turn speed lets "
+            "enemies keep up with you in a fight.",
             {sticks, enemies},
             SetupPageTiers::Hidden};
 }
 
 verdite::SetupWelcome welcome_words() {
     constexpr const char *prompt =
-        "Choose a starting point. Every choice it makes is shown on the pages that follow, where you can change any of them.";
+        "Choose a starting point. Every choice it makes is shown on the pages that follow, where you can change any "
+        "of them.";
     if (settings().setup_seen >= setup_version)
         return {"Run Setup Again",
                 "Choose again how the game should look and control. Your current settings are where Custom starts.", prompt,
                 "Cancel"};
     return {"Welcome",
-            "Before you play, choose how the game should look and control. Everything here can be changed later in the settings.",
+            "Before you play, choose how the game should look and control. Everything here can be changed later in "
+            "the settings.",
             prompt, "Skip setup"};
 }
 

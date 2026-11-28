@@ -320,7 +320,7 @@ the Pixel (it was locked):
 - A button going down clicks the phone's vibrator (2026-10-26): `VerditeActivity.feelButtonPress`
   plays the system's `VIRTUAL_KEY` haptic, the crisp key click PPSSPP uses, not SDL's haptic,
   which runs the vibrator for a length of time and buzzes. It follows the phone's own touch
-  feedback setting. On by default; "Vibrate on button press" under Controls > Touch screen.
+  feedback setting. On by default; "Touch vibration" under Controls > Touch screen.
 - Not yet: the other Controls > Touch options (opacity, size, left-handed), the overlay
   scaled for a phone, the long press for the overlay.
 
@@ -336,7 +336,7 @@ setting wider than the screen, whose bars at the top push the HUD down into the 
 
 Settings, 2026-10-26 (replaced 2026-11-28, below): ImGui was too hard to use by finger, so on
 Android the gear opened a native Material 3 panel in place of the overlay's windows. It fills the screen and the game is suspended
-under it, music included, whatever "Pause the game while the overlay is open" says (a sidebar over
+under it, music included, whatever "Pause while open" says (a sidebar over
 the running game was awkward to use). The settings are one table
 (`verdite/options.h`; KF1's rows in `port/ext/options.cpp`), and each row names what a platform
 needs (window, mouse, keyboard, Discord...), so the phone never sees Fullscreen, VSync, the mouse
