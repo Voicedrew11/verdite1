@@ -479,12 +479,6 @@ keycap img {
 	height: 32dp;
 }
 
-prompt keycap,
-#hint keycap {
-	position: relative;
-	top: -4dp; /* (centred on the words' capitals) */
-}
-
 #hint keycap,
 chip keycap,
 slot keycap {
