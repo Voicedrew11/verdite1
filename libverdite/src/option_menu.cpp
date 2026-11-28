@@ -261,12 +261,13 @@ std::string OptionMenu::list_rml(const MenuModel &model, const OptionRowView &ro
     return out + "</list>";
 }
 
-std::string OptionMenu::row_rml(const MenuModel &model, int index, const Line &line) const {
+std::string OptionMenu::row_rml(const MenuModel &model, int tab, int row_index, int index,
+                                const Line &line) const {
     if (line.row == nullptr) {
         return "<row class=\"heading\">" + rml_escaped(line.heading) + "</row>";
     }
     const OptionRowView &row = *line.row;
-    MenuRowShape shape = this->shape(model.tab(), index);
+    MenuRowShape shape = this->shape(tab, row_index);
     bool focused = model.row() == index;
     bool open = focused && model.list_open();
     std::string classes = kind_class(shape.kind);
@@ -299,20 +300,28 @@ std::string OptionMenu::row_rml(const MenuModel &model, int index, const Line &l
 }
 
 std::string OptionMenu::rows_rml(const MenuModel &model) const {
-    int tab = model.tab();
+    return rows_rml(model, model.tab(), 0);
+}
+
+std::string OptionMenu::rows_rml(const MenuModel &model, int tab, int first_row) const {
     if (tab < 0 || tab >= tab_count()) {
         return {};
     }
     std::string out;
     const std::vector<Line> &lines = lines_[static_cast<size_t>(tab)];
     for (size_t i = 0; i < lines.size(); i++) {
-        out += row_rml(model, static_cast<int>(i), lines[i]);
+        const int row_index = static_cast<int>(i);
+        out += row_rml(model, tab, row_index, first_row + row_index, lines[i]);
     }
     return out;
 }
 
 std::string OptionMenu::help_rml(const MenuModel &model) const {
-    const OptionRowView *row = row_at(model.tab(), model.row());
+    return help_rml(model, model.tab(), 0);
+}
+
+std::string OptionMenu::help_rml(const MenuModel &model, int tab, int first_row) const {
+    const OptionRowView *row = row_at(tab, model.row() - first_row);
     if (row == nullptr) {
         return {};
     }

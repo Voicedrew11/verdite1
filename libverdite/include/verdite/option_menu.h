@@ -65,6 +65,11 @@ public:
     [[nodiscard]] std::string tabs_rml(const MenuModel &model) const;
     [[nodiscard]] std::string rows_rml(const MenuModel &model) const;
     [[nodiscard]] std::string help_rml(const MenuModel &model) const;
+    // A tab's rows and help drawn under another tab of the model, as its rows
+    // first_row onward (a game's own page with this page's rows beneath it):
+    // the RML's row numbers and the focus count from first_row.
+    [[nodiscard]] std::string rows_rml(const MenuModel &model, int tab, int first_row) const;
+    [[nodiscard]] std::string help_rml(const MenuModel &model, int tab, int first_row) const;
     // The row's id under the menu's focus, or empty.
     [[nodiscard]] std::string focused_id(const MenuModel &model) const;
     // A tab by its page title, or -1.
@@ -93,7 +98,9 @@ private:
         const OptionRowView *row = nullptr; // or a row
     };
     [[nodiscard]] const OptionRowView *row_at(int tab, int row) const;
-    [[nodiscard]] std::string row_rml(const MenuModel &model, int index, const Line &line) const;
+    // index: the row's number in the RML and the model; row_index: its place in the tab.
+    [[nodiscard]] std::string row_rml(const MenuModel &model, int tab, int row_index, int index,
+                                      const Line &line) const;
     [[nodiscard]] std::string value_rml(const MenuModel &model, int index,
                                         const OptionRowView &row) const;
     [[nodiscard]] std::string slots_rml(const MenuModel &model, int index,

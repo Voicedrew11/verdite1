@@ -218,6 +218,55 @@ TEST_CASE("option menu: binding rows take their slots from BindingSlots") {
     CHECK(bindings.listened_slot == 0);
 }
 
+// One tab: two rows of its own (Action rows), then the table's Audio page beneath them.
+class CarriedAudio final : public MenuRows {
+public:
+    explicit CarriedAudio(OptionMenu &menu) : menu_(menu) {}
+    int tab_count() const override { return 1; }
+    int row_count(int) const override { return own_rows + menu_.row_count(audio); }
+    MenuRowShape shape(int, int row) const override {
+        return row < own_rows ? MenuRowShape{MenuRowKind::Action} : menu_.shape(audio, row - own_rows);
+    }
+    void choose(int, int row, int choice) override { menu_.choose(audio, row - own_rows, choice); }
+    void step(int, int row, int delta) override { menu_.step(audio, row - own_rows, delta); }
+    void activate(int, int row) override { menu_.activate(audio, row - own_rows); }
+    void listen(int, int, int) override {}
+    void clear(int, int, int) override {}
+
+    static constexpr int own_rows = 2;
+    static constexpr int audio = 1;
+
+private:
+    OptionMenu &menu_;
+};
+
+TEST_CASE("option menu: a tab's rows drawn beneath another page's count on from its rows") {
+    Game game;
+    OptionTable table = make_table(game);
+    OptionMenu menu(table, 0, nullptr);
+    CarriedAudio carried(menu);
+    MenuModel model(carried);
+    model.open_at(0);
+    CHECK(model.row() == 0);
+    CHECK(menu.help_rml(model, CarriedAudio::audio, CarriedAudio::own_rows).empty());
+    model.press(MenuInput::Down);
+    model.press(MenuInput::Down);
+    REQUIRE(model.row() == 2);   // the volume, first of the table's rows
+    std::string rows = menu.rows_rml(model, CarriedAudio::audio, CarriedAudio::own_rows);
+    CHECK(contains(rows, "id=\"row-2\" data-action=\"row\" data-hover=\"row\" data-value=\"2\" "
+                         "class=\"number focused\""));
+    CHECK(contains(rows, "<arrow data-action=\"step\" data-value=\"2:1\">"));
+    CHECK(contains(rows, "id=\"row-3\""));
+    CHECK_FALSE(contains(rows, "id=\"row-0\""));
+    CHECK(contains(menu.help_rml(model, CarriedAudio::audio, CarriedAudio::own_rows), "<h2>Volume</h2>"));
+    model.press(MenuInput::Right);
+    CHECK(game.volume == doctest::Approx(60));
+    model.press(MenuInput::Down);
+    model.press(MenuInput::Confirm);
+    CHECK(game.resets == 1);
+    CHECK(contains(menu.help_rml(model, CarriedAudio::audio, CarriedAudio::own_rows), "<h2>Reset</h2>"));
+}
+
 TEST_CASE("option menu: a choice's place and a number's share") {
     OptionRow row = make_row("x", OptionKind::Choice, "X");
     row.choices = {{1.0, "one"}, {2.0, "two"}};
