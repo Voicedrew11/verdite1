@@ -109,7 +109,7 @@ bool start(SDL_Window *handle, Overlay overlay) {
     apply_audio_settings();
     apply_control_settings();
     apply_render_settings();
-    std::printf("[overlay] ready - press F1 (or L3 + R3) for settings, mods and console. User folder: %s\n",
+    std::printf("[overlay] ready - press F1 (or L3 + R3) for settings and mods. User folder: %s\n",
                 user_dir().string().c_str());
     std::printf("[overlay] %s %s (%s)\n", product_name, KF_VERSION, KF_BUILD_COMMIT);
     update_notice_start();

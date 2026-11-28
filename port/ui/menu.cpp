@@ -120,8 +120,6 @@ class MenuTabs final : public verdite::MenuRows {
 public:
     explicit MenuTabs(verdite::OptionMenu &options) : options_(options) {
         pages_.push_back(make_online_page());
-        pages_.push_back(make_console_page());
-        pages_.push_back(make_about_page());
         arrange();
     }
 

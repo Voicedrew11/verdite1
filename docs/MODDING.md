@@ -70,8 +70,8 @@ extension, Neovim and others then complete names and flag mistakes.
   Mods page (F1 → Mods) immediately; mods start **disabled**, like Verdite2.
 * Saving any `.lua` file or `mod.json`, or changing a file under `assets/`, in an enabled mod reloads it: `on_unload`
   runs, the Lua state is discarded, and the mod starts fresh.
-* An error stops only that mod, as does going over its budget (below). The message and stack trace go to the Console
-  (F1 → Console) and appear under the mod on the Mods page. Fix the file and
+* An error stops only that mod, as does going over its budget (below). The message and stack trace go to `kf.log` in the
+  user folder (and the terminal) and appear under the mod on the Mods page. Fix the file and
   save; it reloads on its own.
 * The enabled flag and `config` are stored in `settings.json` next to the mods folder;
   `save` is stored with each save slot (below).
@@ -1016,7 +1016,7 @@ needs a size (`scrollbarvertical { width: 6dp; }`) or it covers the area. `mods/
 
 | call | notes |
 |---|---|
-| `ui.load(path)` → page or nil | the page at `path` in the mod's folder (`"panel.rml"`, `"pages/map.rml"`), loaded hidden; nil when it does not load, and the Console says why. The handle is the path. Call it in `on_load`: a reload drops the mod's pages |
+| `ui.load(path)` → page or nil | the page at `path` in the mod's folder (`"panel.rml"`, `"pages/map.rml"`), loaded hidden; nil when it does not load, and `kf.log` says why. The handle is the path. Call it in `on_load`: a reload drops the mod's pages |
 | `ui.show(page)`, `ui.hide(page)`, `ui.shown(page)` → bool | mods' pages hide while mods are off (coop) and come back after |
 | `ui.set_text(page, id, s)` | the element's content as plain text |
 | `ui.set_rml(page, id, rml)` | the element's content as RML; nothing is rebuilt when it is the same as before, so a page can be written every frame and a text field in it keeps its typing |

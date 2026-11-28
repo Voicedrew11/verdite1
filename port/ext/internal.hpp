@@ -31,16 +31,6 @@ namespace kf::ext {
 std::filesystem::path user_dir();   // kf::user_folder(), or "user" without one
 std::filesystem::path mods_dir();
 
-// ---- console ----
-struct ConsoleLine {
-    std::string text;
-    std::uint64_t serial;
-};
-// Copies lines with serial > after into out; returns the newest serial.
-std::uint64_t console_copy(std::uint64_t after, std::vector<ConsoleLine> &out);
-void console_clear();
-void console_pump();   // drains captured output on the main thread
-
 // ---- settings (settings.json in user_dir) ----
 Settings &settings();
 // The settings in effect: the player's, or with Classic mode on, the player's

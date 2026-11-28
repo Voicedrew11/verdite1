@@ -655,7 +655,7 @@ and typing, the presses as `Action`s), `verdite/ui_frame.h` (what a renderer dra
 triangles, textures, clips), `verdite/ui_canvas.h` (shapes and text on a back and a front layer),
 `verdite/menu_model.h` and `verdite/option_menu.h` (pad and key focus over rows; the option table
 as tabs of rows). KF1's half is `port/ui/`: `shell.cpp` (the one Screen and its input),
-`menu.cpp` (F1: the option table's pages, then Online, Console and About, each a `MenuPage`),
+`menu.cpp` (F1: the option table's pages; Online is a `MenuPage` with its settings beneath),
 `setup_screen.cpp`, `mod_ui.cpp` (the mods' `ui` table), `binding_capture.cpp`, and the documents
 and `kf1.rcss` in `res/`, carried in the binary (`cmake/ui_assets.cmake`). The windows are laid out
 as holyland's player menu: a framed window with iron corners, the Verdite¹ logo over the pages in the

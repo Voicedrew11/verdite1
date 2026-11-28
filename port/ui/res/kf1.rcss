@@ -685,7 +685,7 @@ badge {
 	cursor: pointer;
 }
 
-/* ---- KF1's own pages of the F1 menu: Online, Console, About (port/ui/menu_page.h) --------------- */
+/* ---- KF1's own pages of the F1 menu: Online (port/ui/menu_page.h) -------------------------------- */
 .hidden, #help.hidden {
 	display: none;
 }
@@ -727,30 +727,6 @@ input {
 
 input:focus {
 	border-color: #e8cc8a;
-}
-
-#console-lines {
-	height: 380dp;
-	overflow-y: auto;
-	border: 1dp #262a3e;
-	background-color: #08091480;
-	padding: 6dp 10dp;
-	font-size: 14dp;
-	margin-bottom: 6dp;
-}
-
-p.line {
-	margin: 0;
-	white-space: pre-wrap;
-	word-break: break-word;
-}
-
-p.line.error {
-	color: #ff7466;
-}
-
-p.line.mods {
-	color: #99ccff;
 }
 
 /* A scroll area's bar: RmlUi gives it no size of its own, so unstyled it covers the content. */

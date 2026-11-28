@@ -1,8 +1,8 @@
 #ifndef KF_UI_MENU_PAGE_H
 #define KF_UI_MENU_PAGE_H
-// A tab of the F1 menu beside the option table's pages: Online, Console,
-// About. One titled as an option page takes that page's tab and has its rows
-// beneath its own (Online, over the Online settings; menu.cpp). It has rows for the menu model (its buttons, so a pad
+// A tab of the F1 menu beside the option table's pages: Online. One titled as
+// an option page takes that page's tab and has its rows beneath its own
+// (Online, over the Online settings; menu.cpp). It has rows for the menu model (its buttons, so a pad
 // reaches them), and a part of the page written once when the tab is shown,
 // where its fields and long text live so a rewrite never takes the typing
 // away; each frame it changes only what it must inside that part. Game thread.
@@ -46,8 +46,6 @@ std::string menu_row_rml(const verdite::MenuModel &model, int index, std::string
                          std::string_view value_rml, std::string_view kind_class);
 
 std::unique_ptr<MenuPage> make_online_page();
-std::unique_ptr<MenuPage> make_console_page();
-std::unique_ptr<MenuPage> make_about_page();
 
 } // namespace kf::ext
 
