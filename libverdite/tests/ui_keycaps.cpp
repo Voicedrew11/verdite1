@@ -116,7 +116,7 @@ TEST_CASE("ui keycaps: the RML names an image only keycap_image reads") {
     CHECK(tab.starts_with("<keycap><img src=\""));
     const std::optional<TextureUpload> image = keycap_image(source_in(tab));
     REQUIRE(image.has_value());
-    CHECK(image->width_px == draw_key("Tab", 3).width_px);
+    CHECK(image.value_or(TextureUpload{}).width_px == draw_key("Tab", 3).width_px);
     CHECK(keycap_image(source_in(mouse_keycap_rml(MouseButton::Right))).has_value());
     CHECK_FALSE(keycap_image("logo.alpha").has_value());
     CHECK_FALSE(keycap_image("keycap/key-").has_value());
