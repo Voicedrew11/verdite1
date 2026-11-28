@@ -2,7 +2,7 @@
 #define KF_UI_MENU_H
 // The F1 menu (port/ui/res/menu.rml): the option table's pages as tabs, moved
 // about by keys, a pad, the pointer or a finger (verdite/menu_model.h), with
-// the Controls page's bindings through the capture (binding_capture.cpp).
+// the Bindings page's rows through the capture (binding_capture.cpp).
 // Game thread.
 #include <SDL3/SDL.h>
 

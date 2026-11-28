@@ -63,7 +63,7 @@ verdite::OptionTable &options();
 void options_rebuild();   // the table again, for rows that changed: invalidates every view of it
 verdite::PlatformFeatures platform_features();   // what this build's platform has
 
-// ---- the Controls page's binding rows (binding_rows.cpp) ----
+// ---- the Bindings page's rows (binding_rows.cpp) ----
 // A binding row's id is controls.bindings.<keys|pad>.<action>.
 struct BindingRow {
     BindingGroup group;
@@ -104,7 +104,7 @@ void binding_capture_cancel();   // the menu closed
 // ---- the SETTINGS page in the game's menu (kf/platform/settings_page.h) ----
 bool settings_page_holding();   // it has changes not yet saved: the settings file waits
 void settings_page_abandon();   // puts its changes back, as quitting with it open does
-void options_poll();   // on every host poll: a file the Language page asked for
+void options_poll();   // on every host poll: a file the General page asked for
 // The render target apply_render_settings last set: logical columns and scale.
 struct RenderTarget { int columns, scale; };
 RenderTarget applied_render_target();

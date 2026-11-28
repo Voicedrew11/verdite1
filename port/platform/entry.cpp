@@ -171,7 +171,7 @@ void offer_english() {
             "This is the original Japanese disc. Verdite1 can add John Osborne's English "
             "fan translation (v1.0) to it, keeping Japanese too.\n\n"
             "Download the translator's patch from the Internet Archive (about 6 MB), or choose the patch "
-            "file (.rar or .ppf) if you have it. You can also do this later in F1 > Settings > Language.",
+            "file (.rar or .ppf) if you have it. You can also do this later in F1 > General.",
             {"Download", "Choose file...", "Play in Japanese"});
         std::string source;
         if (choice == 0)

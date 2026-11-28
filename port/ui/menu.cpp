@@ -50,7 +50,7 @@ std::string control_rml(Control control) {
     return verdite::rml_escaped(control_label(control));
 }
 
-// KF1's control bindings behind the Controls page's rows (binding_rows.cpp).
+// KF1's control bindings behind the Bindings page's rows (binding_rows.cpp).
 class KfBindingSlots final : public verdite::BindingSlots {
 public:
     int slot_count(std::string_view row_id) const override {
@@ -114,78 +114,158 @@ verdite::ui::Document *document() {
     return screen ? screen->load(document_path) : nullptr;
 }
 
-// The option table's pages, then KF1's own (menu_page.h), as one menu's tabs.
+// The menu's tabs: the option table's pages in its order, then KF1's own pages (menu_page.h). A KF1
+// page with an option page's title takes that page's tab and carries its rows beneath its own (Online).
 class MenuTabs final : public verdite::MenuRows {
 public:
     explicit MenuTabs(verdite::OptionMenu &options) : options_(options) {
         pages_.push_back(make_online_page());
         pages_.push_back(make_console_page());
         pages_.push_back(make_about_page());
+        arrange();
     }
 
-    // The page a tab shows, or null for the option table's.
-    MenuPage *page(int tab) const {
-        const int at = tab - options_.tab_count();
-        return at >= 0 && at < static_cast<int>(pages_.size()) ? pages_[static_cast<std::size_t>(at)].get() : nullptr;
+    // Reads the option table again; its pages come and go with other settings.
+    void refresh() {
+        options_.refresh();
+        arrange();
     }
+
+    // The KF1 page a tab shows, or null for an option page's.
+    MenuPage *page(int tab) const {
+        const MenuTab *shown = at(tab);
+        return shown ? shown->page : nullptr;
+    }
+    std::string title(int tab) const {
+        const MenuTab *shown = at(tab);
+        if (!shown)
+            return {};
+        return shown->page ? shown->page->title() : options_.tab_title(shown->option_tab);
+    }
+    // A tab by its title, or -1.
+    int tab_of(std::string_view wanted) const {
+        for (int each = 0; each < tab_count(); ++each)
+            if (title(each) == wanted)
+                return each;
+        return -1;
+    }
+
     std::string tabs_rml(const verdite::MenuModel &model) const {
-        std::string out = options_.tabs_rml(model);
-        for (std::size_t i = 0; i < pages_.size(); ++i) {
-            const int tab = options_.tab_count() + static_cast<int>(i);
-            out += "<tab data-action=\"tab\" data-value=\"" + std::to_string(tab) + "\"";
-            out += tab == model.tab() ? " class=\"chosen\">" : ">";
-            out += verdite::rml_escaped(pages_[i]->title()) + "</tab>";
+        std::string out;
+        for (int each = 0; each < tab_count(); ++each) {
+            out += "<tab data-action=\"tab\" data-value=\"" + std::to_string(each) + "\"";
+            out += each == model.tab() ? " class=\"chosen\">" : ">";
+            out += verdite::rml_escaped(title(each)) + "</tab>";
         }
         return out;
     }
-
-    std::string title(int tab) const {
-        const MenuPage *shown = page(tab);
-        return shown ? shown->title() : options_.tab_title(tab);
+    std::string rows_rml(const verdite::MenuModel &model) const {
+        const MenuTab *shown = at(model.tab());
+        if (!shown)
+            return {};
+        std::string out = shown->page ? shown->page->rows_rml(model) : std::string();
+        if (shown->option_tab >= 0)
+            out += options_.rows_rml(model, shown->option_tab, own_rows(*shown));
+        return out;
+    }
+    // The focused option row's help; empty on a KF1 page's own rows.
+    std::string help_rml(const verdite::MenuModel &model) const {
+        const MenuTab *shown = at(model.tab());
+        if (!shown || shown->option_tab < 0)
+            return {};
+        return options_.help_rml(model, shown->option_tab, own_rows(*shown));
     }
 
-    int tab_count() const override { return options_.tab_count() + static_cast<int>(pages_.size()); }
+    int tab_count() const override { return static_cast<int>(tabs_.size()); }
     int row_count(int tab) const override {
-        const MenuPage *shown = page(tab);
-        return shown ? shown->row_count() : options_.row_count(tab);
+        const MenuTab *shown = at(tab);
+        if (!shown)
+            return 0;
+        return own_rows(*shown) + (shown->option_tab >= 0 ? options_.row_count(shown->option_tab) : 0);
     }
     verdite::MenuRowShape shape(int tab, int row) const override {
-        const MenuPage *shown = page(tab);
-        return shown ? shown->shape(row) : options_.shape(tab, row);
+        const MenuTab *shown = at(tab);
+        if (!shown)
+            return {};
+        if (row < own_rows(*shown))
+            return shown->page->shape(row);
+        return options_.shape(shown->option_tab, row - own_rows(*shown));
     }
     void choose(int tab, int row, int choice) override {
-        if (MenuPage *shown = page(tab))
-            shown->choose(row, choice);
+        const MenuTab *shown = at(tab);
+        if (!shown)
+            return;
+        if (row < own_rows(*shown))
+            shown->page->choose(row, choice);
         else
-            options_.choose(tab, row, choice);
+            options_.choose(shown->option_tab, row - own_rows(*shown), choice);
     }
     void step(int tab, int row, int delta) override {
-        if (!page(tab))
-            options_.step(tab, row, delta);
+        if (const MenuTab *shown = at(tab); shown && row >= own_rows(*shown))
+            options_.step(shown->option_tab, row - own_rows(*shown), delta);
     }
     void activate(int tab, int row) override {
-        MenuPage *shown = page(tab);
-        verdite::ui::Document *doc = document();
-        if (shown && doc)
-            shown->activate(row, *doc);
-        else if (!shown)
-            options_.activate(tab, row);
+        const MenuTab *shown = at(tab);
+        if (!shown)
+            return;
+        if (row >= own_rows(*shown)) {
+            options_.activate(shown->option_tab, row - own_rows(*shown));
+            return;
+        }
+        if (verdite::ui::Document *doc = document())
+            shown->page->activate(row, *doc);
     }
     void listen(int tab, int row, int slot) override {
-        if (!page(tab))
-            options_.listen(tab, row, slot);
+        if (const MenuTab *shown = at(tab); shown && row >= own_rows(*shown))
+            options_.listen(shown->option_tab, row - own_rows(*shown), slot);
     }
     void clear(int tab, int row, int slot) override {
-        if (!page(tab))
-            options_.clear(tab, row, slot);
+        if (const MenuTab *shown = at(tab); shown && row >= own_rows(*shown))
+            options_.clear(shown->option_tab, row - own_rows(*shown), slot);
     }
     bool choice_enabled(int tab, int row, int choice) const override {
-        return page(tab) ? true : options_.choice_enabled(tab, row, choice);
+        const MenuTab *shown = at(tab);
+        if (!shown || row < own_rows(*shown))
+            return true;
+        return options_.choice_enabled(shown->option_tab, row - own_rows(*shown), choice);
     }
 
 private:
+    struct MenuTab {
+        int option_tab = -1;        // the option page it shows, or -1
+        MenuPage *page = nullptr;   // KF1's page above it, or null
+    };
+
+    const MenuTab *at(int tab) const {
+        return tab >= 0 && tab < tab_count() ? &tabs_[static_cast<std::size_t>(tab)] : nullptr;
+    }
+    // The KF1 page's rows, which come before the option page's.
+    static int own_rows(const MenuTab &tab) { return tab.page ? tab.page->row_count() : 0; }
+
+    MenuPage *page_titled(std::string_view wanted) const {
+        for (const std::unique_ptr<MenuPage> &each : pages_)
+            if (each->title() == wanted)
+                return each.get();
+        return nullptr;
+    }
+    bool placed(const MenuPage *candidate) const {
+        for (const MenuTab &each : tabs_)
+            if (each.page == candidate)
+                return true;
+        return false;
+    }
+    void arrange() {
+        tabs_.clear();
+        for (int each = 0; each < options_.tab_count(); ++each)
+            tabs_.push_back({each, page_titled(options_.tab_title(each))});
+        for (const std::unique_ptr<MenuPage> &each : pages_)
+            if (!placed(each.get()))
+                tabs_.push_back({-1, each.get()});
+    }
+
     verdite::OptionMenu &options_;
     std::vector<std::unique_ptr<MenuPage>> pages_;
+    std::vector<MenuTab> tabs_;
 };
 
 struct Menu {
@@ -236,9 +316,10 @@ void write_document(verdite::ui::Document &page) {
         shown->update(page);
     page.set_text("heading", m.tabs.title(m.model.tab()));
     page.set_rml("tabs", m.tabs.tabs_rml(m.model));
-    page.set_rml("rows", shown ? shown->rows_rml(m.model) : m.options.rows_rml(m.model));
-    page.set_rml("help", shown ? std::string() : m.options.help_rml(m.model));
-    page.set_classes("help", shown ? "hidden" : "");
+    page.set_rml("rows", m.tabs.rows_rml(m.model));
+    const std::string help = m.tabs.help_rml(m.model);
+    page.set_rml("help", help);
+    page.set_classes("help", shown && help.empty() ? "hidden" : "");   // a KF1 page's own rows have none
     page.set_rml("prompts", prompts_rml());
     page.set_text("version", std::string(product_name) + " " + KF_VERSION);
     page.set_rml("update", update_notice_badge_rml());
@@ -269,7 +350,7 @@ void menu_set_open(bool open) {
     if (open) {
         menu_hint_found();
         SDL_SetWindowRelativeMouseMode(window(), false);
-        m.options.refresh();
+        m.tabs.refresh();
         m.model.open_at(m.model.tab());
         write_document(*page);
         page->show();
@@ -283,10 +364,7 @@ void menu_set_open(bool open) {
 void menu_open_page(std::string_view title) {
     menu_set_open(true);
     Menu &m = the_menu();
-    int tab = m.options.tab_of(title);
-    for (int each = m.options.tab_count(); tab < 0 && each < m.tabs.tab_count(); ++each)
-        if (m.tabs.page(each)->title() == title)
-            tab = each;
+    const int tab = m.tabs.tab_of(title);
     m.model.open_at(tab >= 0 ? tab : 0);
 }
 
@@ -346,7 +424,7 @@ void menu_frame() {
     Menu &m = the_menu();
     if (const std::optional<verdite::MenuInput> input = m.inputs.repeat())
         press(*input);
-    m.options.refresh();
+    m.tabs.refresh();
     m.model.rows_changed();
     write_document(*page);
     if (m.model.row() != m.shown_row) {

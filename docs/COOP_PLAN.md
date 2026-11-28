@@ -626,7 +626,7 @@ Built 2026-11-04, from the online test's notes.
 ## Multiplayer settings
 
 Built 2026-11-03. MULTIPLAYER, a row of the pause menu under PORT SETTINGS, there only in a coop world
-and not part of PORT SETTINGS (the user's call); a Multiplayer page in F1 and Android's panel (the
+and not part of PORT SETTINGS (the user's call); settings under the Online page in F1 and Android's panel (the
 option table); and on the title, COOP, SETTINGS. Settings.json's `online` keys.
 
 | who | row | what |

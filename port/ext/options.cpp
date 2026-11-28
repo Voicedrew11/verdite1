@@ -215,13 +215,21 @@ void apply_tick_rate() {
 
 OptionSection display_window() {
     Settings &s = settings();
-    return {"", {
+    return {"Window", {
         needs(toggle("display.fullscreen", "Fullscreen", "Alt+Enter or F11 also switches it.", s.fullscreen, apply_display_settings),
               PlatformFeature::Window),
         needs(enabled_if(toggle("display.vsync", "VSync", "Unlimited frame rate turns it off.", s.vsync,
                                 apply_display_settings),
                          [] { return settings().frame_rate != frame_rate_unlimited; }),
               PlatformFeature::Window),
+        enabled_if(choice("display.frame_rate", "Frame rate",
+                          "Extra frames are drawn between world updates for smoother motion. The view trails your "
+                          "input by one update.",
+                          s.frame_rate, {{20, "One per update (original)"}, {0, "Match display refresh"}, {60, "60 fps"},
+                                         {120, "120 fps"}, {144, "144 fps"}, {165, "165 fps"}, {240, "240 fps"},
+                                         {frame_rate_unlimited, "Unlimited"}},
+                          apply_frame_rate),
+                   not_classic),
         toggle("display.show_fps", "Show FPS", "", s.show_fps, store_only),
     }};
 }
@@ -232,13 +240,7 @@ OptionSection display_picture() {
         const RenderTarget target = applied_render_target();
         return std::to_string(target.columns * target.scale) + "x" + std::to_string(render_height * target.scale);
     });
-    return classic_locked({"", {
-        choice("display.frame_rate", "Frame rate",
-               "Extra frames are drawn between world updates for smoother motion. The view trails your input by one "
-               "update.",
-               s.frame_rate, {{20, "One per update (original)"}, {0, "Match display refresh"}, {60, "60 fps"},
-                              {120, "120 fps"}, {144, "144 fps"}, {165, "165 fps"}, {240, "240 fps"}, {frame_rate_unlimited, "Unlimited"}},
-               apply_frame_rate),
+    return classic_locked({"Picture", {
         choice<std::string>("display.aspect", "Aspect ratio",
                             "Wider aspects show more of the world to each side. Menus stay in the centre.", s.aspect,
                             {{"4:3", "4:3 (original)"}, {"16:9", "16:9"}, {"16:10", "16:10"}, {"21:9", "21:9"},
@@ -255,18 +257,15 @@ OptionSection display_picture() {
                 {6, "6x"}, {7, "7x"}, {8, "8x"}},
                apply_render_settings),
         rendering,
+        choice("display.antialiasing", "Anti-aliasing",
+               "Smooths jagged edges. FXAA is fast; SSAA looks cleanest but is demanding.",
+               s.antialiasing, {{0, "Off"}, {1, "FXAA"}, {2, "4x SSAA"}, {3, "9x SSAA"}}, apply_render_settings),
     }});
 }
 
-OptionSection display_look() {
+OptionSection graphics_textures() {
     Settings &s = settings();
-    return classic_locked({"Picture", {
-        combined_toggle("display.wiggle", "Polygon wiggle",
-                        "Polygons jitter and textures warp as you move, as on the PlayStation.",
-                        wiggle, set_wiggle, apply_render_settings),
-        toggle("display.true_color", "True colour",
-               "Smooth colour gradients in shadows and fog. Off gives the PlayStation's coarser, dithered colour.",
-               s.true_color, apply_render_settings),
+    return classic_locked({"Textures", {
         choice("display.texture_filter", "Texture filter",
                "How textures on walls, floors and models are smoothed. Sharp keeps them blocky with every pixel the "
                "same size.",
@@ -278,6 +277,18 @@ OptionSection display_look() {
                       "with 3-point.",
                       {{0, "Off"}, {1, "Trilinear"}, {2, "2x"}, {4, "4x"}, {8, "8x"}, {16, "16x"}}, aniso_choice,
                       set_aniso_choice, apply_render_settings),
+        combined_toggle("display.wiggle", "Polygon wiggle",
+                        "Polygons jitter and textures warp as you move, as on the PlayStation.",
+                        wiggle, set_wiggle, apply_render_settings),
+        toggle("display.true_color", "True colour",
+               "Smooth colour gradients in shadows and fog. Off gives the PlayStation's coarser, dithered colour.",
+               s.true_color, apply_render_settings),
+    }});
+}
+
+OptionSection graphics_distance() {
+    Settings &s = settings();
+    return classic_locked({"Distance", {
         toggle("display.detailed_map", "Detailed map",
                "Distant walls keep their full detail, so textures don't change as you walk up to them.",
                s.detailed_map, apply_render_settings),
@@ -289,9 +300,6 @@ OptionSection display_look() {
         number("display.enhanced_distance", "Enhanced distance",
                "Walls and floors farther away than this look as they did on the PlayStation. 0 enhances everything.",
                s.enhanced_distance, {0, 16, 1, "%.0f cells"}, apply_render_settings),
-        choice("display.antialiasing", "Anti-aliasing",
-               "Smooths jagged edges. FXAA is fast; SSAA looks cleanest but is demanding.",
-               s.antialiasing, {{0, "Off"}, {1, "FXAA"}, {2, "4x SSAA"}, {3, "9x SSAA"}}, apply_render_settings),
     }});
 }
 
@@ -328,7 +336,7 @@ OptionSection display_screen() {
     }};
 }
 
-OptionSection display_lighting() {
+OptionSection graphics_lighting() {
     Settings &s = settings();
     return classic_locked({"Lighting", {
         toggle("display.pixel_lighting", "Per-pixel lighting",
@@ -352,7 +360,7 @@ OptionSection display_lighting() {
     }});
 }
 
-OptionSection display_accuracy() {
+OptionSection graphics_accuracy() {
     return classic_locked({"Accuracy", {
         toggle("display.depth_buffer", "Depth buffer",
                "Stops parts of objects showing through walls at some angles. Experimental: some effects may look "
@@ -362,22 +370,22 @@ OptionSection display_accuracy() {
 }
 
 OptionPage display_page() {
-    return {"Display", {OptionSection{"", {classic_note("display")}}, display_window(), display_picture(),
-                        display_look(), display_lighting(), display_screen(), display_accuracy()}};
+    return {"Display",
+            {OptionSection{"", {classic_note("display")}}, display_window(), display_picture(), display_screen()}};
 }
 
-// ---- Audio ----
+// ---- Graphics ----
 
-OptionPage audio_page() {
-    return {"Audio", {OptionSection{"", {number("audio.volume", "Volume", "", settings().volume, {0, 100, 1, "%.0f%%"},
-                                                apply_audio_settings)}}}};
+OptionPage graphics_page() {
+    return {"Graphics", {OptionSection{"", {classic_note("graphics")}}, graphics_textures(), graphics_distance(),
+                         graphics_lighting(), graphics_accuracy()}};
 }
 
 // ---- Controls ----
 
-OptionSection controls_movement() {
+OptionSection controls_camera() {
     Settings &s = settings();
-    OptionSection movement = classic_locked({"", {
+    return classic_locked({"Camera", {
         number("controls.look_limit", "Look up/down limit",
                "How far you can look up or down.", s.look_limit,
                {17, 85, 1, "%.0f deg"}, apply_control_settings),
@@ -385,16 +393,16 @@ OptionSection controls_movement() {
                "The camera rises and falls with each step.",
                s.head_bob, apply_control_settings),
     }});
-    movement.rows.insert(movement.rows.begin(), classic_note("controls"));
-    movement.rows.push_back(needs(
-        choice<std::string>("controls.pad_layout", "Gamepad buttons",
-                            "West: Square attacks, Cross examines, Circle opens the menu, Triangle uses the item or "
-                            "spell. Japanese: Triangle attacks, Circle examines, Cross opens the menu, Square uses "
-                            "the item or spell.",
-                            s.pad_layout, {{"west", "West (US King's Field)"}, {"jp", "Japanese (this disc's)"}},
-                            apply_control_settings),
-        PlatformFeature::Gamepad));
-    return movement;
+}
+
+OptionRow pad_layout() {
+    return choice<std::string>("controls.pad_layout", "Layout",
+                               "West: Square attacks, Cross examines, Circle opens the menu, Triangle uses the item "
+                               "or spell. Japanese: Triangle attacks, Circle examines, Cross opens the menu, Square "
+                               "uses the item or spell.",
+                               settings().pad_layout,
+                               {{"west", "West (US King's Field)"}, {"jp", "Japanese (this disc's)"}},
+                               apply_control_settings);
 }
 
 bool analog_on() { return settings().analog.enabled; }
@@ -491,6 +499,8 @@ OptionSection controls_bindings(BindingGroup group) {
         section.rows.push_back(note("controls.bindings.keys.note",
                                     "F1 opens this window, F11 and Alt+Enter switch fullscreen, and Escape pauses "
                                     "and backs out. These keys are fixed."));
+    else
+        section.rows.push_back(pad_layout());
     for (std::size_t a = 0; a < action_count; ++a)
         section.rows.push_back(binding_status({group, static_cast<Action>(a)}));
     section.rows.push_back(enabled_if(
@@ -515,8 +525,14 @@ OptionSection controls_touch() {
 }
 
 OptionPage controls_page() {
-    return {"Controls", {controls_movement(), controls_touch(), controls_analog(), controls_fine_tuning(),
-                         controls_bindings(BindingGroup::keys), controls_bindings(BindingGroup::pad)}};
+    return {"Controls", {OptionSection{"", {classic_note("controls")}}, controls_camera(), controls_analog(),
+                         controls_fine_tuning(), controls_touch()}};
+}
+
+// ---- Bindings ----
+
+OptionPage bindings_page() {
+    return {"Bindings", {controls_bindings(BindingGroup::keys), controls_bindings(BindingGroup::pad)}};
 }
 
 // ---- Gameplay ----
@@ -538,7 +554,7 @@ OptionSection gameplay_classic() {
 
 OptionSection gameplay_world() {
     Settings &s = settings();
-    OptionSection section = classic_locked({"", {
+    OptionSection section = classic_locked({"World", {
         choice("gameplay.tick_rate", "Tick rate",
                "How fast the game runs. Walking, turning, enemies and timers all speed up or slow down with it; the "
                "music does not.",
@@ -701,9 +717,7 @@ OptionSection language_setup() {
     }};
 }
 
-OptionPage language_page() { return {"Language", {OptionSection{"", {language_choice()}}, language_setup()}}; }
-
-// ---- Interface ----
+// ---- General ----
 
 OptionSection interface_overlay() {
     Settings &s = settings();
@@ -711,15 +725,15 @@ OptionSection interface_overlay() {
                              "The size of this window. Changes when you let go of the slider.", s.ui_scale,
                              {0.75, 2.5, 0.05, "%.2f"}, store_only);
     scale.settle = true;
-    return {"", {
-        action("overlay.run_setup", "Run setup again",
-               "Goes through the first-launch setup again. Nothing changes until you confirm at the end.",
-               setup_run),
+    return {"Interface", {
+        scale,
         toggle("overlay.pause_when_open", "Pause while open", "", s.pause_when_open, store_only),
         toggle("overlay.item_descriptions", "Item descriptions",
                "Shows what an item does under its picture in the item menu.",
                s.item_descriptions, store_only),
-        scale,
+        action("overlay.run_setup", "Run setup again",
+               "Goes through the first-launch setup again. Nothing changes until you confirm at the end.",
+               setup_run),
     }};
 }
 
@@ -760,14 +774,19 @@ OptionSection interface_discord() {
     return section;
 }
 
-OptionPage interface_page() { return {"Interface", {interface_overlay(), interface_updates(), interface_discord()}}; }
+OptionPage general_page() {
+    OptionSection sound{"", {number("audio.volume", "Volume", "", settings().volume, {0, 100, 1, "%.0f%%"},
+                                    apply_audio_settings)}};
+    return {"General", {std::move(sound), OptionSection{"Language", {language_choice()}}, language_setup(),
+                        interface_overlay(), interface_updates(), interface_discord()}};
+}
 
 // ---- Multiplayer ----
 
 #if KF_ONLINE
 OptionSection multiplayer_own() {
     Settings &s = settings();
-    return {"", {
+    return {"Players", {
         choice("online.name_bars", "Name bars",
                "Shows other players' names above them. In sight hides names behind walls.",
                s.name_bars, {{2, "Through walls"}, {1, "In sight"}, {0, "Off"}}, store_only),
@@ -813,7 +832,8 @@ OptionSection multiplayer_host() {
     return section;
 }
 
-OptionPage multiplayer_page() { return {"Multiplayer", {multiplayer_own(), multiplayer_host()}}; }
+// The settings under the F1 menu's Online page (port/ui/online_page.cpp), which takes this title.
+OptionPage multiplayer_page() { return {"Online", {multiplayer_own(), multiplayer_host()}}; }
 #endif
 
 // ---- Mods ----
@@ -897,7 +917,7 @@ OptionPage mods_page() {
 } // namespace
 
 static std::vector<verdite::OptionPage> all_pages() {
-    return {display_page(), audio_page(), controls_page(), gameplay_page(), language_page(), interface_page(),
+    return {gameplay_page(), display_page(), graphics_page(), controls_page(), bindings_page(), general_page(),
 #if KF_ONLINE
             multiplayer_page(),
 #endif

@@ -1,4 +1,4 @@
-// The Controls page's binding rows: their ids, labels, help and notes, and the edits the overlay,
+// The Bindings page's rows: their ids, labels, help and notes, and the edits the overlay,
 // the agent and Android make to settings().bindings. The player's changes are kept over the
 // defaults (kf/platform/bindings.h); every edit goes through bindings_set, so they stay tidy.
 #include "internal.hpp"
