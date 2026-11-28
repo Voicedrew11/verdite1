@@ -1,4 +1,4 @@
-// The Controls page's binding rows: their ids, labels, help and notes, and the edits the overlay,
+// The Bindings page's rows: their ids, labels, help and notes, and the edits the overlay,
 // the agent and Android make to settings().bindings. The player's changes are kept over the
 // defaults (kf/platform/bindings.h); every edit goes through bindings_set, so they stay tidy.
 #include "internal.hpp"
@@ -23,7 +23,7 @@ struct ActionText {
     const char *keys_help;
     const char *pad_help;
 };
-constexpr const char *stick_help = "The left stick also walks and turns, unless analog movement has it.";
+constexpr const char *stick_help = "The left stick also does this when Controls is set to D-pad.";
 constexpr auto action_texts = std::to_array<ActionText>({
     {"Walk forward", "", stick_help},
     {"Walk back", "", stick_help},
@@ -35,17 +35,17 @@ constexpr auto action_texts = std::to_array<ActionText>({
     {"Look down", "", ""},
     {"Attack", "", ""},
     {"Magic / item", "", ""},
-    {"Examine", "Talks, opens, picks up; also confirms in menus.", "Talks, opens, picks up; also confirms in menus."},
-    {"Menu", "Opens the menu; backs out inside menus.", "Opens the menu; backs out inside menus."},
+    {"Examine", "Talk, open and pick up. Also confirms in menus.", "Talk, open and pick up. Also confirms in menus."},
+    {"Menu", "Opens the menu and backs out of menus.", "Opens the menu and backs out of menus."},
     {"Pause", "", ""},
-    {"Pause / back", "Escape always does this too.", ""},
+    {"Pause / back", "Escape also does this.", ""},
     {"Confirm", "", ""},
     {"Back", "", ""},
     {"Run", "For mods that add running.", "For mods that add running."},
     {"Quick save", "", ""},
     {"Quick load", "Also on the title screen.", "Also on the title screen."},
-    {"Compare language", "Held on a talk page, shows it in the other language.",
-     "Held on a talk page, shows it in the other language."},
+    {"Compare language", "Hold while reading to see the text in the other language.",
+     "Hold while reading to see the text in the other language."},
     {"Full map", "For mods that add a map.", "For mods that add a map."},
 });
 static_assert(action_texts.size() == action_count);
@@ -67,7 +67,7 @@ constexpr std::array way_warnings{
     WayWarning{BindingGroup::pad, BindingWay::menu, Action::inventory, "No pad button opens the menu."},
 };
 
-constexpr const char *full_note = "Four is the most: remove one first.";
+constexpr const char *full_note = "Four at most. Remove one first.";
 constexpr const char *alt_note = " Alt+Enter also presses it.";
 
 // The last edit's note: one row's, until until_ms.

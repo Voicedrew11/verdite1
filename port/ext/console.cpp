@@ -1,11 +1,8 @@
-// Console capture: stdout/stderr are redirected into a pipe; a reader thread
-// splits lines into a ring buffer for the Console panel, and still forwards the
-// bytes to the original stdout and to kf.log.
+// Output capture: stdout/stderr are redirected into a pipe, and a reader thread
+// forwards the bytes to the original stdout and to kf.log.
 #include "internal.hpp"
 #include <kf/platform/user_folder.h>
 #include <cstdio>
-#include <deque>
-#include <mutex>
 #include <thread>
 #ifdef _WIN32
 #include <fcntl.h>
@@ -26,23 +23,9 @@
 
 namespace kf::ext {
 namespace {
-constexpr std::size_t line_capacity = 8000;
-std::mutex console_mutex;
-std::deque<ConsoleLine> lines;
-std::uint64_t next_serial = 1;
-std::string partial;
 int original_stdout = -1;
 FILE *log_file;
 bool started;
-
-void push_line(std::string text) {
-    if (!text.empty() && text.back() == '\r')
-        text.pop_back();
-    std::lock_guard lock(console_mutex);
-    lines.push_back({std::move(text), next_serial++});
-    while (lines.size() > line_capacity)
-        lines.pop_front();
-}
 
 void reader(int fd) {
     char buffer[4096];
@@ -56,14 +39,6 @@ void reader(int fd) {
         if (log_file) {
             std::fwrite(buffer, 1, static_cast<std::size_t>(count), log_file);
             std::fflush(log_file);
-        }
-        for (int i = 0; i < count; ++i) {
-            if (buffer[i] == '\n') {
-                push_line(std::move(partial));
-                partial.clear();
-            } else {
-                partial.push_back(buffer[i]);
-            }
         }
     }
 }
@@ -102,18 +77,4 @@ void console_line(const std::string &line) {
     std::printf("%s\n", line.c_str());
 }
 
-std::uint64_t console_copy(std::uint64_t after, std::vector<ConsoleLine> &out) {
-    std::lock_guard lock(console_mutex);
-    for (const auto &line : lines)
-        if (line.serial > after)
-            out.push_back(line);
-    return next_serial - 1;
-}
-
-void console_clear() {
-    std::lock_guard lock(console_mutex);
-    lines.clear();
-}
-
-void console_pump() {}
 }

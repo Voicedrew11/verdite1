@@ -208,8 +208,8 @@ std::string language_folder(Language language) {
 bool language_request(Language language) {
     if (!language_available(language)) {
         host_language_status(language == Language::Japanese
-            ? "Japanese game files are not set up. Add the Japanese disc in F1 > Settings > Language."
-            : "English game files are not set up. Add them in F1 > Settings > Language.");
+            ? "Japanese game files are not set up. Add the Japanese disc in F1 > General."
+            : "English game files are not set up. Add them in F1 > General.");
         return false;
     }
     std::lock_guard guard(lock);
