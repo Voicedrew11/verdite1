@@ -9,6 +9,7 @@
 #include <verdite/option_menu.h>
 #include <verdite/rml_text.h>
 #include <verdite/ui.h>
+#include <verdite/ui_keycaps.h>
 
 #include <algorithm>
 #include <cmath>
@@ -472,10 +473,11 @@ void SetupMenuScreen::State::write(verdite::ui::Document &page) {
     page.set_rml("heading", heading_rml());
     page.set_rml("rows", rows_rml());
     page.set_rml("help", help_rml());
-    page.set_rml("prompts", "<prompt><key>&#x2191;&#x2193;</key> choose</prompt>"
-                            "<prompt><key>&#x2190;&#x2192;</key> change</prompt>"
-                            "<prompt><key>Enter</key> select</prompt>"
-                            "<prompt><key>PgDn</key> next</prompt><prompt><key>Esc</key> back</prompt>");
+    using verdite::ui::keycap_rml;
+    page.set_rml("prompts", "<prompt>" + keycap_rml("Up") + keycap_rml("Down") + " choose</prompt><prompt>" +
+                                keycap_rml("Left") + keycap_rml("Right") + " change</prompt><prompt>" +
+                                keycap_rml("Return") + " select</prompt><prompt>" + keycap_rml("PageDown") +
+                                " next</prompt><prompt>" + keycap_rml("Escape") + " back</prompt>");
 }
 
 // ---- SetupMenuScreen ----

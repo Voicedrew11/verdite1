@@ -15,7 +15,9 @@
 #include <verdite/option_menu.h>
 #include <verdite/rml_text.h>
 #include <verdite/ui.h>
+#include <verdite/ui_keycaps.h>
 
+#include <array>
 #include <memory>
 #include <optional>
 #include <string>
@@ -24,6 +26,29 @@
 namespace kf::ext {
 namespace {
 constexpr const char *document_path = "menu.rml";
+
+struct MouseKeycap {
+    u32 code;
+    verdite::ui::MouseButton button;
+};
+constexpr std::array<MouseKeycap, 5> mouse_keycaps{{
+    {SDL_BUTTON_LEFT, verdite::ui::MouseButton::Left},
+    {SDL_BUTTON_MIDDLE, verdite::ui::MouseButton::Middle},
+    {SDL_BUTTON_RIGHT, verdite::ui::MouseButton::Right},
+    {SDL_BUTTON_X1, verdite::ui::MouseButton::Back},
+    {SDL_BUTTON_X2, verdite::ui::MouseButton::Forward},
+}};
+
+// A key or mouse button as its picture; a pad's button as its name.
+std::string control_rml(Control control) {
+    if (control.device == InputDevice::keyboard)
+        return verdite::ui::keycap_rml(control_label(control));
+    if (control.device == InputDevice::mouse)
+        for (const MouseKeycap &each : mouse_keycaps)
+            if (each.code == control.code)
+                return verdite::ui::mouse_keycap_rml(each.button);
+    return verdite::rml_escaped(control_label(control));
+}
 
 // KF1's control bindings behind the Controls page's rows (binding_rows.cpp).
 class KfBindingSlots final : public verdite::BindingSlots {
@@ -41,7 +66,7 @@ public:
             return {};
         const ActionControls held = controls(*row);
         if (slot >= 0 && static_cast<std::size_t>(slot) < held.count)
-            return verdite::rml_escaped(control_label(held.list[static_cast<std::size_t>(slot)]));
+            return control_rml(held.list[static_cast<std::size_t>(slot)]);
         if (binding_capture_waiting(*row))
             return "<wait>" + std::to_string(binding_capture_seconds_left()) + " s</wait>";
         return "<add>+</add>";
@@ -55,7 +80,7 @@ public:
             const bool android_back = binding.control == Control{InputDevice::keyboard, SDLK_AC_BACK};
             if (binding.action != row->action || binding_group(binding.control) != row->group || android_back)
                 continue;
-            out += "<chip>" + verdite::rml_escaped(control_label(binding.control)) + "</chip>";
+            out += "<chip>" + control_rml(binding.control) + "</chip>";
         }
         return out;
     }
@@ -190,9 +215,14 @@ void press(verdite::MenuInput input) {
 }
 
 std::string prompts_rml() {
-    return "<prompt><key>&#x2191;&#x2193;</key> choose</prompt><prompt><key>&#x2190;&#x2192;</key> change</prompt>"
-           "<prompt><key>Enter</key> confirm</prompt><prompt><key>Del</key> clear</prompt>"
-           "<prompt><key>Q</key><key>E</key> page</prompt><prompt><key>Esc</key> back</prompt>";
+    using verdite::ui::keycap_rml;
+    const auto prompt = [](const std::string &keys, const char *what) {
+        return "<prompt>" + keys + " " + what + "</prompt>";
+    };
+    return prompt(keycap_rml("Up") + keycap_rml("Down"), "choose") +
+           prompt(keycap_rml("Left") + keycap_rml("Right"), "change") + prompt(keycap_rml("Return"), "confirm") +
+           prompt(keycap_rml("Delete"), "clear") + prompt(keycap_rml("Q") + keycap_rml("E"), "page") +
+           prompt(keycap_rml("Escape"), "back");
 }
 
 void write_document(verdite::ui::Document &page) {

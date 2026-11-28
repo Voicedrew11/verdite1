@@ -6,6 +6,7 @@
 #include "shell.h"
 
 #include <verdite/ui.h>
+#include <verdite/ui_keycaps.h>
 
 #include <cstdint>
 #include <cstdlib>
@@ -49,7 +50,7 @@ void show_for(std::uint64_t ms) {
 
 void write(verdite::ui::Document &page) {
     page.set_rml("hint", hint.pad ? "<key>L3</key><plus>+</plus><key>R3</key><what>Settings</what>"
-                                  : "<key>F1</key><what>Settings</what>");
+                                  : verdite::ui::keycap_rml("F1") + "<what>Settings</what>");
 }
 
 // The first hint, once the game has been uncovered for a moment.

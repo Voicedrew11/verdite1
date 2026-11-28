@@ -467,6 +467,40 @@ key {
 	color: #e6e0cc;
 }
 
+/* A key or mouse button as its picture (verdite/ui_keycaps.h): a black key, its width a real keyboard's (the image keeps
+   its shape: only its height is given) */
+keycap {
+	display: inline-block;
+	vertical-align: middle;
+	margin-right: 3dp;
+}
+
+keycap img {
+	height: 32dp;
+}
+
+prompt keycap,
+#hint keycap {
+	position: relative;
+	top: -4dp; /* (centred on the words' capitals) */
+}
+
+#hint keycap,
+chip keycap,
+slot keycap {
+	margin-right: 0;
+}
+
+chip keycap,
+slot keycap {
+	margin: -6dp 0 -6dp 0; /* (its slot as tall as one with words: the key reaching over its padding) */
+}
+
+chip keycap img,
+slot keycap img {
+	height: 28dp;
+}
+
 /* ---- A narrow window or a phone: no help column, larger rows ------------------------------------------------------ */
 body.touch #help {
 	display: none;
