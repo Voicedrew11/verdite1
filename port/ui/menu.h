@@ -19,6 +19,9 @@ void menu_set_open(bool open);
 void menu_open_page(std::string_view title);
 // Keys and pad buttons while the menu is open: true when it took them.
 bool menu_event(const SDL_Event &event);
+// A controller's L3 + R3 pressed together, as F1: the menu opened or closed,
+// and true for the press that completed the chord.
+bool menu_pad_chord(const SDL_Event &event);
 // A press or hover on the menu's document.
 void menu_action(const verdite::ui::Action &action);
 // Each frame before the interface is drawn: the rows read again, held keys

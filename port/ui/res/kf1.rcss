@@ -755,3 +755,45 @@ scrollbarhorizontal {
 scrollbarhorizontal sliderbar {
 	background-color: #262a3e;
 }
+
+/* ---- The hint of the keys that open the menu (body.hint: port/ui/menu_hint.cpp), as holyland's ------------------- */
+/* (over the game, never in the pointer's way: a click still reaches the game through it) */
+body.hint, body.hint * {
+	pointer-events: none;
+}
+
+/* a quiet plate in the top right: the keys of the input in use and "Settings", fading in and out */
+#hint {
+	position: absolute;
+	top: 18dp;
+	right: 18dp;
+	padding: 10dp 22dp;
+	white-space: nowrap;
+	font-size: 15dp;
+	color: #8f8b9c;
+	background-color: #07080ec8;
+	border: 1dp #262a3e;
+	opacity: 0;
+	transition: opacity 1s linear-in-out;
+}
+
+#hint.shown {
+	opacity: 1;
+	transition: opacity 0.4s linear-in-out;
+}
+
+#hint key {
+	margin-right: 0;
+}
+
+#hint plus {
+	color: #55536a;
+	margin: 0 4dp;
+}
+
+#hint what {
+	letter-spacing: 1.5dp;
+	font-size: 17dp;
+	color: #e8cc8a;
+	margin-left: 12dp;
+}

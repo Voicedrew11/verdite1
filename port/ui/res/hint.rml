@@ -1,0 +1,10 @@
+<rml>
+<head>
+	<title>Menu hint</title>
+	<link type="text/rcss" href="kf1.rcss"/>
+</head>
+<!-- The keys that open the F1 menu, until the player has found it (port/ui/menu_hint.cpp fills #hint) -->
+<body class="hint">
+	<div id="hint"></div>
+</body>
+</rml>

@@ -4,6 +4,7 @@
 #include "game_window_art.h"
 
 #include "internal.hpp"
+#include "menu_hint.h"
 #include "menu_input.h"
 #include "menu_page.h"
 #include "shell.h"
@@ -171,6 +172,7 @@ struct Menu {
     MenuInputs inputs;
     int shown_row = -1;      // the focused row last scrolled into view
     int part_tab = -1;       // the tab whose part #part holds
+    bool l3 = false, r3 = false;   // held, for menu_pad_chord
 };
 std::unique_ptr<Menu> menu;
 
@@ -235,6 +237,7 @@ void menu_set_open(bool open) {
     m.open = open;
     m.inputs.reset();
     if (open) {
+        menu_hint_found();
         SDL_SetWindowRelativeMouseMode(window(), false);
         m.options.refresh();
         m.model.open_at(m.model.tab());
@@ -268,6 +271,22 @@ bool menu_event(const SDL_Event &event) {
         return true;
     if (const std::optional<verdite::MenuInput> input = the_menu().inputs.take(event))
         press(*input);
+    return true;
+}
+
+bool menu_pad_chord(const SDL_Event &event) {
+    if (event.type != SDL_EVENT_GAMEPAD_BUTTON_DOWN && event.type != SDL_EVENT_GAMEPAD_BUTTON_UP)
+        return false;
+    Menu &m = the_menu();
+    if (event.gbutton.button == SDL_GAMEPAD_BUTTON_LEFT_STICK)
+        m.l3 = event.gbutton.down;
+    else if (event.gbutton.button == SDL_GAMEPAD_BUTTON_RIGHT_STICK)
+        m.r3 = event.gbutton.down;
+    else
+        return false;
+    if (!event.gbutton.down || !m.l3 || !m.r3)
+        return false;
+    menu_set_open(!m.open);
     return true;
 }
 

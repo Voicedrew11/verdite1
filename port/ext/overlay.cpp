@@ -4,6 +4,7 @@
 #include "build_info.h"
 #include "internal.hpp"
 #include "menu.h"
+#include "menu_hint.h"
 #include "shell.h"
 #include <verdite/ui.h>
 #include <kf/platform/host.h>
@@ -108,7 +109,7 @@ bool start(SDL_Window *handle, Overlay overlay) {
     apply_audio_settings();
     apply_control_settings();
     apply_render_settings();
-    std::printf("[overlay] ready - press F1 for settings, mods and console. User folder: %s\n",
+    std::printf("[overlay] ready - press F1 (or L3 + R3) for settings, mods and console. User folder: %s\n",
                 user_dir().string().c_str());
     std::printf("[overlay] %s %s (%s)\n", product_name, KF_VERSION, KF_BUILD_COMMIT);
     update_notice_start();
@@ -142,6 +143,9 @@ bool process_event(const SDL_Event &event) {
     if (!running || !drawn)
         return false;
     if (binding_capture_event(event))
+        return true;
+    menu_hint_event(event);
+    if (menu_pad_chord(event))
         return true;
     if (event.type == SDL_EVENT_KEY_DOWN && !event.key.repeat) {
         const bool alt_enter = event.key.key == SDLK_RETURN && (event.key.mod & SDL_KMOD_ALT);
@@ -265,6 +269,7 @@ const verdite::ui::Frame *build_interface(int width_px, int height_px) {
     update_notice_frame();
     setup_frame();
     menu_frame();
+    menu_hint_frame();
     verdite::ui::Canvas &front = screen->canvas(verdite::ui::Layer::Front);
     item_description_draw(screen->canvas(verdite::ui::Layer::Back));
     mods_draw_hud();
