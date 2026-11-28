@@ -169,7 +169,7 @@ body.game-art img.corner {
 	border-bottom: 1dp #262a3e;
 }
 
-/* "Verdite" and its 1, as Verdite2's wordmark sets its 2: the top of the letters */
+/* "Verdite" and its 1, as Verdite1's logo sets them: the 1 at the top of the letters */
 #wordmark {
 	display: flex;
 	flex-direction: row;
@@ -183,10 +183,10 @@ body.game-art img.corner {
 }
 
 #logo-one {
-	width: 7.6dp;
-	height: 23.3dp;
-	margin-left: 4.2dp;
-	margin-top: 0.6dp;
+	width: 6.1dp;
+	height: 23.4dp;
+	margin-left: 2.9dp;
+	margin-top: 0.7dp;
 	image-color: #e8cc8a;
 }
 

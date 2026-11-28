@@ -13,7 +13,6 @@
 					<div id="sidebar">
 						<div id="crest">
 							<div id="wordmark"><img id="logo" src="logo.alpha"/><img id="logo-one" src="logo_one.alpha"/></div>
-							<div id="subtitle">King's Field</div>
 						</div>
 						<div id="tabs"></div>
 						<div id="update"></div>

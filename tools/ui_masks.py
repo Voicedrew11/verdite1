@@ -3,9 +3,8 @@
 so the game needs no PNG decoder: holyland's format (verdite/ui.h: alpha_mask). The style sheet colours them
 (image-color). Run after changing a picture; the masks are committed. Needs Pillow.
 
-The pictures: logo.png is "Verdite" cut from Verdite2's wordmark (logo-japanese/assets/verdite2whi.png) and
-logo_one.png its superscript 1, drawn to match the wordmark's 2 (its height and stroke, at the logo's scale); the
-corners are holyland's (its tools/ui_ornaments.py)."""
+The pictures: logo.png and logo_one.png are "Verdite" and its 1 cut from Verdite1's logo (the README's, without
+the knight), at one scale; the corners are holyland's (its tools/ui_ornaments.py)."""
 import struct
 import sys
 from pathlib import Path
