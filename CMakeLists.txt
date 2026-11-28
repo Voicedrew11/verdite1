@@ -427,7 +427,8 @@ target_compile_options(verdite PRIVATE -Wall -Wextra -Wpedantic -Werror)
 
 # libverdite's interface on RmlUi (verdite/ui.h): documents and canvases recorded as triangles for the renderer
 add_library(verdite_ui STATIC libverdite/src/ui.cpp libverdite/src/ui_canvas.cpp libverdite/src/ui_files.cpp
-  libverdite/src/ui_recorder.cpp)
+  libverdite/src/ui_recorder.cpp libverdite/src/ui_keycaps.cpp libverdite/src/keycap_pictures.cpp
+  libverdite/src/keycap_letters.cpp)
 target_link_libraries(verdite_ui PUBLIC verdite PRIVATE verdite_rmlui)
 target_compile_options(verdite_ui PRIVATE -Wall -Wextra -Wpedantic -Werror)
 
@@ -440,7 +441,7 @@ if(doctest_FOUND)
     libverdite/tests/menu_pointer.cpp libverdite/tests/menu_settings.cpp libverdite/tests/page_swipe.cpp libverdite/tests/places.cpp libverdite/tests/state_trace.cpp libverdite/tests/stick.cpp
     libverdite/tests/options.cpp libverdite/tests/pickup_feed.cpp libverdite/tests/setup.cpp libverdite/tests/title_menu.cpp libverdite/tests/touch.cpp
     libverdite/tests/message_sample.cpp libverdite/tests/content_ids.cpp libverdite/tests/mod_archive.cpp libverdite/tests/mod_saved.cpp libverdite/tests/mods.cpp libverdite/tests/raw.cpp libverdite/tests/raw_call.cpp libverdite/tests/raw_hook.cpp libverdite/tests/wav.cpp
-    libverdite/tests/menu_model.cpp libverdite/tests/option_menu.cpp libverdite/tests/ui.cpp)
+    libverdite/tests/menu_model.cpp libverdite/tests/option_menu.cpp libverdite/tests/ui.cpp libverdite/tests/ui_keycaps.cpp)
   target_link_libraries(verdite_tests PRIVATE verdite verdite_ui verdite_rmlui doctest::doctest)
   target_compile_definitions(verdite_tests PRIVATE VERDITE_TEST_FONT="${CMAKE_SOURCE_DIR}/libverdite/res/fonts/HolylandMincho.ttf")
   target_compile_definitions(verdite_tests PRIVATE VERDITE_TEST_DATA="${CMAKE_SOURCE_DIR}/libverdite/tests/data")

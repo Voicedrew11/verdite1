@@ -20,6 +20,7 @@
 
 #include <verdite/rml_text.h>
 
+#include "keycap_pictures.h"
 #include "ui_canvas_commands.h"
 #include "ui_files.h"
 #include "ui_recorder.h"
@@ -421,7 +422,7 @@ struct Touch {
     float scroll_start = 0;
 };
 
-// The game's images, then the carried alpha masks (alpha_mask).
+// The game's images, the keycaps (ui_keycaps.h), then the carried alpha masks (alpha_mask).
 class CarriedImages final : public ImageSource {
 public:
     CarriedImages(const ImageSource *game, const Files &files) : game_(game), files_(files) {}
@@ -432,6 +433,8 @@ public:
                 return image;
             }
         }
+        if (std::optional<TextureUpload> keycap = keycap_image(source))
+            return keycap;
         const std::optional<std::span<const std::byte>> file = files_.asset(source);
         return file ? alpha_mask(*file) : std::nullopt;
     }
